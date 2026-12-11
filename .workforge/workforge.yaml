@@ -1,0 +1,27 @@
+name: workforge-studio
+default_provider: github
+providers:
+  github:
+    owner: nanielito
+    repository: workforge-studio
+    project_number: 5
+    labels:
+      bug: bug
+      ci: ci
+      docs: documentation
+      feature: enhancement
+      help: help wanted
+      maintenance: maintenance
+      question: question
+    milestones:
+      v0.1.0: 1
+    status:
+      field: Status
+      values:
+        todo: Todo
+        doing: In progress
+        done: Done
+defaults:
+  source: manual
+  namespace: nanielito/workforge-studio
+  dry_run: true
