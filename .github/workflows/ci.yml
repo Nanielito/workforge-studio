@@ -28,10 +28,12 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y xvfb xauth libegl1 libgl1 \
-            libxcb-cursor0 libxcb-icccm4 libxcb-keysyms1 libxkbcommon-x11-0
+            libx11-xcb1 libxcb-cursor0 libxcb-glx0 libxcb-icccm4 \
+            libxcb-keysyms1 libxcb-randr0 libxcb-shape0 libxcb-shm0 \
+            libxcb-sync1 libxcb-xfixes0 libxcb-xinerama0 libxcb-xinput0 libxkbcommon-x11-0
       - name: Test desktop launch on Linux
         if: runner.os == 'Linux'
-        run: xvfb-run -a python -m pytest
+        run: xvfb-run -a python -m pytest -s
       - name: Test desktop launch on macOS or Windows
         if: runner.os != 'Linux'
         run: python -m pytest
