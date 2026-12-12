@@ -70,3 +70,11 @@ jobs:
           path: ${{ matrix.artifact }}.tar.gz
           archive: false
           if-no-files-found: error
+
+      - name: Verify selectors in the packaged Windows app
+        if: runner.os == 'Windows'
+        env:
+          PYTHONUTF8: "1"
+        run: |
+          python -m pip install "pywinauto>=0.6.9,<0.7"
+          python tests/check_packaged_windows.py "${{ matrix.artifact }}.tar.gz"
