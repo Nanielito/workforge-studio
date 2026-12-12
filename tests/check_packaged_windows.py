@@ -18,7 +18,9 @@ def select_path(window, button, title, field_index, path):
         if path.is_dir():
             filename = dialog.child_window(auto_id="1152", control_type="Edit")
         else:
-            filename = dialog.child_window(auto_id="1148").child_window(control_type="Edit")
+            filename = dialog.child_window(title="File name:", control_type="Edit")
+            if not filename.exists(timeout=2):
+                filename = dialog.child_window(auto_id="1148").child_window(control_type="Edit")
         filename.wait("ready", timeout=10).set_edit_text(str(path))
         assert Path(filename.get_value()) == path
         accept = dialog.child_window(auto_id="1", control_type="Button")
@@ -35,8 +37,8 @@ def select_path(window, button, title, field_index, path):
             auto_id="QApplication.StudioWindow.QWidget.QLineEdit",
             control_type="Edit", found_index=field_index,
         ).wait("exists", timeout=10)
-        wait_until(10, 0.2, lambda: Path(displayed.get_value()) == path)
-        print(f"{title}: {displayed.get_value()}", flush=True)
+        wait_until(10, 0.2, lambda: Path(displayed.window_text()) == path)
+        print(f"{title}: {displayed.window_text()}", flush=True)
     except Exception:
         if dialog.exists(timeout=1):
             dialog.print_control_identifiers(depth=6)
