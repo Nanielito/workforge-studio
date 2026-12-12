@@ -6,8 +6,8 @@ import tarfile
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from pywinauto import Desktop, keyboard
-from pywinauto.timings import wait_until
+from pywinauto import Desktop
+from pywinauto.timings import TimeoutError, wait_until
 
 
 def select_path(window, button, title, field_index, path):
@@ -19,11 +19,18 @@ def select_path(window, button, title, field_index, path):
             filename = dialog.child_window(auto_id="1152", control_type="Edit")
         else:
             filename = dialog.child_window(auto_id="1148").child_window(control_type="Edit")
-        filename.wait("ready", timeout=10).set_focus()
-        keyboard.send_keys("^a")
-        keyboard.send_keys(str(path), with_spaces=True)
-        keyboard.send_keys("{ENTER}")
-        dialog.wait_not("visible", timeout=15)
+        filename.wait("ready", timeout=10).set_edit_text(str(path))
+        assert Path(filename.get_value()) == path
+        accept = dialog.child_window(auto_id="1", control_type="Button")
+        accept.wait("ready", timeout=10).click_input()
+        try:
+            dialog.wait_not("visible", timeout=3)
+        except TimeoutError:
+            if not path.is_dir():
+                raise
+            # The folder picker can navigate into the typed directory first.
+            accept.wait("ready", timeout=10).click_input()
+            dialog.wait_not("visible", timeout=10)
         displayed = window.child_window(
             auto_id="QApplication.StudioWindow.QWidget.QLineEdit",
             control_type="Edit", found_index=field_index,
