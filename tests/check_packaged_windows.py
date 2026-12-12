@@ -33,13 +33,15 @@ def select_path(window, button, title, field_index, path):
             # The folder picker can navigate into the typed directory first.
             accept.wait("ready", timeout=10).click_input()
             dialog.wait_not("visible", timeout=10)
-        displayed = window.child_window(
-            auto_id="QApplication.StudioWindow.QWidget.QLineEdit",
-            control_type="Edit", found_index=field_index,
-        ).wait("exists", timeout=10)
-        wait_until(10, 0.2, lambda: Path(displayed.window_text()) == path)
-        print(f"{title}: {displayed.window_text()}", flush=True)
+        fields = sorted(
+            window.descendants(control_type="Edit"),
+            key=lambda edit: edit.rectangle().top,
+        )
+        displayed = fields[field_index]
+        wait_until(10, 0.2, lambda: Path(displayed.element_info.name).resolve() == path)
+        print(f"{title}: {displayed.element_info.name}", flush=True)
     except Exception:
+        print(f"Expected path: {path}", flush=True)
         if dialog.exists(timeout=1):
             dialog.print_control_identifiers(depth=6)
         window.print_control_identifiers(depth=4)
@@ -48,7 +50,8 @@ def select_path(window, button, title, field_index, path):
 
 def main(archive):
     with TemporaryDirectory(prefix="studio-windows-") as temp:
-        root = Path(temp)
+        # The picker returns long Windows paths even when TEMP uses a short alias.
+        root = Path(temp).resolve(strict=True)
         with tarfile.open(archive) as bundle:
             bundle.extractall(root, filter="data")
         executable = root / "WorkForge Studio" / "WorkForge Studio.exe"
