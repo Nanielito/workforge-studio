@@ -12,6 +12,12 @@
 - [WorkForge inbox](.workforge/inbox/) holds planning drafts. Preview the exact draft against the configured workspace before publication. Publish or modify remote items only when explicitly authorized.
 - Keep credentials in the ignored workspace `.env`. Keep credentials and raw provider responses out of previews, logs, fixtures, and commits.
 
+## Development
+
+Install with `python -m pip install -e ".[dev]"` in an active virtual environment.
+Launch with `workforge-studio` and run `python -m pytest` for the desktop smoke test.
+CI runs the same test on macOS, Linux, and Windows.
+
 ## Keep in sync
 
 - When a change materially affects scope, architecture, integration, supported platforms, or the development and verification workflow, update the relevant parts of this guide in the same change.

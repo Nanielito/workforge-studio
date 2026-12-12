@@ -1,2 +1,7 @@
 .workforge/.env
 .workforge/output/
+
+.venv/
+__pycache__/
+.pytest_cache/
+dist/
