@@ -5,10 +5,10 @@
 | Field | Value |
 | --- | --- |
 | Status | Draft |
-| Documentation version | 0.2.0-draft |
+| Documentation version | 0.3.0-draft |
 | Product target | WorkForge Studio desktop MVP |
 | Canonical language | English with a synchronized Spanish translation |
-| Last synchronized | 2026-12-11 |
+| Last synchronized | 2026-12-12 |
 
 Update the Spanish edition in the same change and keep document and requirement IDs aligned.
 
