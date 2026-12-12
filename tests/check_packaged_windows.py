@@ -7,10 +7,10 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from pywinauto import Desktop
-from pywinauto.timings import TimeoutError, wait_until
+from pywinauto.timings import TimeoutError
 
 
-def select_path(window, button, title, field_index, path):
+def select_path(window, button, title, path):
     dialog = window.child_window(title=title, control_type="Window")
     try:
         window.child_window(title_re=button, control_type="Button").wait("ready", timeout=15).click_input()
@@ -33,13 +33,10 @@ def select_path(window, button, title, field_index, path):
             # The folder picker can navigate into the typed directory first.
             accept.wait("ready", timeout=10).click_input()
             dialog.wait_not("visible", timeout=10)
-        fields = sorted(
-            window.descendants(control_type="Edit"),
-            key=lambda edit: edit.rectangle().top,
-        )
-        displayed = fields[field_index]
-        wait_until(10, 0.2, lambda: Path(displayed.element_info.name).resolve() == path)
-        print(f"{title}: {displayed.element_info.name}", flush=True)
+        displayed = window.child_window(title=str(path), control_type="Edit")
+        displayed.wait("visible", timeout=10)
+        print(f"{title}: {path}", flush=True)
+        return displayed
     except Exception:
         print(f"Expected path: {path}", flush=True)
         if dialog.exists(timeout=1):
@@ -71,12 +68,13 @@ def main(archive):
                 desktop = Desktop(backend="uia")
                 window = desktop.window(process=process.pid, title="WorkForge Studio")
                 window.wait("ready", timeout=30)
-                select_path(
-                    window, "^Choose workspace", "Select a GitHub workspace", 0, workspace,
+                workspace_field = select_path(
+                    window, "^Choose workspace", "Select a GitHub workspace", workspace,
                 )
-                select_path(
-                    window, "^Choose Markdown", "Select a Markdown file", 1, markdown,
+                markdown_field = select_path(
+                    window, "^Choose Markdown", "Select a Markdown file", markdown,
                 )
+                assert workspace_field.rectangle().top < markdown_field.rectangle().top
             finally:
                 if process.poll() is None:
                     process.terminate()
