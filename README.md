@@ -15,5 +15,6 @@ workforge-studio
 python -m pytest
 ```
 
-The current development build opens the main window. Input selection and GitHub
-comparison are tracked in the WorkForge inbox.
+Choose the directory containing `workforge.yaml` for an existing GitHub
+workspace, then choose a UTF-8 `.md` or `.markdown` file. Studio validates both
+inputs locally. GitHub comparison is tracked in the WorkForge inbox.
