@@ -16,7 +16,7 @@
 
 Install with `python -m pip install -e ".[dev]"` in an active virtual environment.
 Launch with `workforge-studio` and run `python -m pytest` for the desktop smoke test.
-CI runs the same test on macOS, Linux, and Windows.
+CI runs the same test and builds a PyInstaller artifact on each target in [DOC-04](docs/en/04-software-architecture.md).
 
 ## Keep in sync
 

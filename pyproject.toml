@@ -12,6 +12,7 @@ dependencies = ["PySide6-Essentials>=6.8,<7", "workforge>=3.6,<4"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+package = ["pyinstaller>=6.18,<7"]
 
 [project.gui-scripts]
 workforge-studio = "workforge_studio:main"

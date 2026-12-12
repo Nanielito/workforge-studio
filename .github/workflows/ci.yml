@@ -1,4 +1,4 @@
-name: Desktop smoke test
+name: Desktop CI
 
 on:
   pull_request:
@@ -7,13 +7,25 @@ on:
 
 jobs:
   launch:
-    name: Launch on ${{ matrix.os }}
+    name: Test and package on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, ubuntu-latest, windows-latest]
+        include:
+          - os: macos-15
+            artifact: workforge-studio-macos-15-arm64
+            bundle: WorkForge Studio.app
+            executable: WorkForge Studio.app/Contents/MacOS/WorkForge Studio
+          - os: ubuntu-24.04
+            artifact: workforge-studio-ubuntu-24.04-x64
+            bundle: WorkForge Studio
+            executable: WorkForge Studio/WorkForge Studio
+          - os: windows-2025
+            artifact: workforge-studio-windows-2025-x64
+            bundle: WorkForge Studio
+            executable: WorkForge Studio/WorkForge Studio.exe
 
     steps:
       - uses: actions/checkout@v4
@@ -22,7 +34,7 @@ jobs:
           python-version: "3.13"
           cache: pip
       - name: Install Studio
-        run: python -m pip install ".[dev]"
+        run: python -m pip install ".[dev,package]"
       - name: Install Linux display dependencies
         if: runner.os == 'Linux'
         run: |
@@ -37,3 +49,24 @@ jobs:
       - name: Test desktop launch on macOS or Windows
         if: runner.os != 'Linux'
         run: python -m pytest
+
+      - name: Build desktop package
+        run: >
+          python -m PyInstaller --noconfirm --windowed --onedir
+          --name "WorkForge Studio" --osx-bundle-identifier io.github.nanielito.workforge-studio
+          --specpath build src/workforge_studio/__main__.py
+      - name: Archive desktop package
+        shell: bash
+        env:
+          BUNDLE: ${{ matrix.bundle }}
+          EXECUTABLE: ${{ matrix.executable }}
+          ARTIFACT: ${{ matrix.artifact }}
+        run: |
+          test -f "dist/$EXECUTABLE"
+          tar -czf "$ARTIFACT.tar.gz" -C dist "$BUNDLE"
+      - name: Upload desktop package
+        uses: actions/upload-artifact@v7
+        with:
+          path: ${{ matrix.artifact }}.tar.gz
+          archive: false
+          if-no-files-found: error
